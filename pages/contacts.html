@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha</h3></div>
+    <div class="links"><a href="dashboard.html">Dashboard</a><a href="sos.html">SOS</a><a href="report.html">Report</a><button class="btn btn-light" data-logout>Logout</button></div>
+  </nav>
+  <main class="page">
+    <section class="form-card">
+      <h1>Emergency Contacts</h1>
+      <p class="muted">Add trusted people who can help you during an emergency.</p>
+      <div id="contactMessage" class="message-box"></div>
+      <form id="contactForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Name</label><input name="contactName" required></div>
+          <div class="form-group"><label>Phone</label><input name="contactPhone" required></div>
+          <div class="form-group"><label>Relation</label><input name="relation" required></div>
+        </div>
+        <div class="action-row"><button class="btn btn-red" type="submit">Add Contact</button></div>
+      </form>
+    </section>
+    <section class="panel-card">
+      <h2>Saved Contacts</h2>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Relation</th><th>Action</th></tr></thead><tbody id="contactList"></tbody></table></div>
+    </section>
+  </main>
+  <script src="../script.js"></script>
+  <script>
+    requireUser();
+    async function loadContacts() {
+      const contacts = await apiRequest("/api/contacts");
+      document.getElementById("contactList").innerHTML = contacts.map((c) => `<tr><td>${c.contactName}</td><td>${c.contactPhone}</td><td>${c.relation}</td><td><button class="btn btn-red" data-delete="${c._id}">Delete</button></td></tr>`).join("");
+    }
+    document.getElementById("contactForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const payload = Object.fromEntries(new FormData(event.target).entries());
+        const data = await apiRequest("/api/contacts", { method: "POST", body: JSON.stringify(payload) });
+        showMessage("contactMessage", data.message, "success");
+        event.target.reset();
+        loadContacts();
+      } catch (error) {
+        showMessage("contactMessage", error.message, "error");
+      }
+    });
+    document.getElementById("contactList").addEventListener("click", async (event) => {
+      if (!event.target.dataset.delete) return;
+      const data = await apiRequest(`/api/contacts/${event.target.dataset.delete}`, { method: "DELETE" });
+      showMessage("contactMessage", data.message, "success");
+      loadContacts();
+    });
+    loadContacts().catch((error) => showMessage("contactMessage", error.message, "error"));
+  </script>
+</body>
+</html>

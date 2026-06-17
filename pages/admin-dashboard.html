@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha Admin</h3></div>
+    <div class="links"><a href="../index.html">Home</a><button class="btn btn-light" data-admin-logout>Logout</button></div>
+  </nav>
+  <main class="page">
+    <section class="form-card">
+      <h1>Admin Dashboard</h1>
+      <p class="muted">View all users, SOS alerts, unsafe reports, and mark emergency alerts as resolved.</p>
+      <div id="adminMessage" class="message-box"></div>
+    </section>
+    <section class="stats-grid">
+      <div class="panel-card"><h2 id="usersStat">0</h2><p>Users</p></div>
+      <div class="panel-card"><h2 id="alertsStat">0</h2><p>SOS Alerts</p></div>
+      <div class="panel-card"><h2 id="reportsStat">0</h2><p>Reports</p></div>
+    </section>
+    <section class="panel-card"><h2>Users</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead><tbody id="userList"></tbody></table></div></section>
+    <section class="panel-card"><h2>SOS Alerts</h2><div class="table-wrap"><table><thead><tr><th>User</th><th>Phone</th><th>Time</th><th>Coordinates</th><th>Status</th><th>Action</th></tr></thead><tbody id="alertList"></tbody></table></div></section>
+    <section class="panel-card"><h2>Unsafe Reports</h2><div class="table-wrap"><table><thead><tr><th>User</th><th>Location</th><th>Description</th><th>Coordinates</th><th>Status</th></tr></thead><tbody id="reportList"></tbody></table></div></section>
+  </main>
+  <script src="../script.js"></script>
+  <script>
+    requireAdmin();
+    async function loadAdmin() {
+      const [stats, users, alerts, reports] = await Promise.all([
+        apiRequest("/api/admin/stats", {}, true),
+        apiRequest("/api/admin/users", {}, true),
+        apiRequest("/api/admin/sos-alerts", {}, true),
+        apiRequest("/api/admin/reports", {}, true)
+      ]);
+      document.getElementById("usersStat").textContent = stats.users;
+      document.getElementById("alertsStat").textContent = stats.alerts;
+      document.getElementById("reportsStat").textContent = stats.reports;
+      document.getElementById("userList").innerHTML = users.map((u) => `<tr><td>${u.name}</td><td>${u.email}</td><td>${u.phone}</td><td>${formatDate(u.createdAt)}</td></tr>`).join("");
+      document.getElementById("alertList").innerHTML = alerts.map((a) => `<tr><td>${a.userId ? a.userId.name : "Unknown"}</td><td>${a.userId ? a.userId.phone : "N/A"}</td><td>${formatDate(a.timestamp)}</td><td>${a.latitude.toFixed(5)}, ${a.longitude.toFixed(5)}</td><td><span class="badge ${a.status}">${a.status}</span></td><td><button class="btn btn-green" data-resolve="${a._id}" ${a.status === "resolved" ? "disabled" : ""}>Resolve</button></td></tr>`).join("");
+      document.getElementById("reportList").innerHTML = reports.map((r) => `<tr><td>${r.userId ? r.userId.name : "Unknown"}</td><td>${r.location}</td><td>${r.description}</td><td>${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}</td><td><span class="badge ${r.status}">${r.status}</span></td></tr>`).join("");
+    }
+    document.addEventListener("click", async (event) => {
+      if (!event.target.dataset.resolve) return;
+      const data = await apiRequest(`/api/admin/sos-alerts/${event.target.dataset.resolve}/resolve`, { method: "PATCH" }, true);
+      showMessage("adminMessage", data.message, "success");
+      loadAdmin();
+    });
+    loadAdmin().catch((error) => showMessage("adminMessage", error.message, "error"));
+  </script>
+</body>
+</html>

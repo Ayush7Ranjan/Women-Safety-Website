@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Unsafe Area | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha</h3></div>
+    <div class="links"><a href="dashboard.html">Dashboard</a><a href="sos.html">SOS</a><a href="contacts.html">Contacts</a><button class="btn btn-light" data-logout>Logout</button></div>
+  </nav>
+  <main class="page">
+    <section class="form-card">
+      <h1>Report Unsafe Area</h1>
+      <p class="muted">Click the map to select a location, or use your current location.</p>
+      <div id="reportMessage" class="message-box"></div>
+      <form id="reportForm">
+        <div class="form-group"><label>Location</label><input name="location" required></div>
+        <div class="form-group"><label>Description</label><textarea name="description" rows="4" required></textarea></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Latitude</label><input id="latitude" name="latitude" type="number" step="any" required></div>
+          <div class="form-group"><label>Longitude</label><input id="longitude" name="longitude" type="number" step="any" required></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-light" id="useLocation" type="button">Use Current Location</button></div>
+        </div>
+        <div id="reportMap" class="map"></div>
+        <div class="action-row"><button class="btn btn-red" type="submit">Submit Report</button></div>
+      </form>
+    </section>
+    <section class="panel-card">
+      <h2>Previous Reports</h2>
+      <div class="table-wrap"><table><thead><tr><th>Location</th><th>Description</th><th>Coordinates</th><th>Status</th></tr></thead><tbody id="reportList"></tbody></table></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../script.js"></script>
+  <script>
+    requireUser();
+    const map = L.map("reportMap").setView([28.6139, 77.2090], 12);
+    let marker;
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OpenStreetMap" }).addTo(map);
+    function setPoint(lat, lng) {
+      document.getElementById("latitude").value = lat.toFixed(6);
+      document.getElementById("longitude").value = lng.toFixed(6);
+      if (marker) marker.setLatLng([lat, lng]);
+      else marker = L.marker([lat, lng]).addTo(map);
+    }
+    map.on("click", (e) => setPoint(e.latlng.lat, e.latlng.lng));
+    document.getElementById("useLocation").onclick = async () => {
+      try { const c = await getLocation(); map.setView([c.latitude, c.longitude], 15); setPoint(c.latitude, c.longitude); }
+      catch (error) { showMessage("reportMessage", error.message, "error"); }
+    };
+    async function loadReports() {
+      const reports = await apiRequest("/api/reports/mine");
+      reports.forEach((r) => L.circleMarker([r.latitude, r.longitude], { color: "red" }).addTo(map).bindPopup(r.location));
+      document.getElementById("reportList").innerHTML = reports.map((r) => `<tr><td>${r.location}</td><td>${r.description}</td><td>${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}</td><td><span class="badge ${r.status}">${r.status}</span></td></tr>`).join("");
+    }
+    document.getElementById("reportForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      payload.latitude = Number(payload.latitude);
+      payload.longitude = Number(payload.longitude);
+      try {
+        const data = await apiRequest("/api/reports", { method: "POST", body: JSON.stringify(payload) });
+        showMessage("reportMessage", data.message, "success");
+        event.target.reset();
+        loadReports();
+      } catch (error) {
+        showMessage("reportMessage", error.message, "error");
+      }
+    });
+    loadReports().catch((error) => showMessage("reportMessage", error.message, "error"));
+  </script>
+</body>
+</html>

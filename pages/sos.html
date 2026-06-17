@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOS | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha</h3></div>
+    <div class="links"><a href="dashboard.html">Dashboard</a><a href="contacts.html">Contacts</a><a href="report.html">Report</a><button class="btn btn-light" data-logout>Logout</button></div>
+  </nav>
+  <main class="page">
+    <section class="form-card">
+      <h1>SOS Emergency</h1>
+      <p class="muted">Use countdown, voice activation, live location, fake call, walk mode, and recording tools.</p>
+      <button class="sos-big" id="sosNow">SOS</button>
+      <h2 id="countdownText"></h2>
+      <div class="action-row">
+        <button class="btn btn-red" id="countdownBtn">Countdown SOS</button>
+        <button class="btn" id="voiceBtn">Voice SOS</button>
+        <button class="btn btn-light" id="fakeBtn">Fake Call</button>
+        <button class="btn btn-light" id="walkBtn">Walk With Me</button>
+        <button class="btn btn-light" id="recordBtn">Auto Recording</button>
+      </div>
+      <div id="sosMessage" class="message-box"></div>
+      <div id="sosMap" class="map"></div>
+    </section>
+    <section class="panel-card">
+      <h2>Alert History</h2>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Coordinates</th><th>Status</th><th>Map</th></tr></thead><tbody id="sosList"></tbody></table></div>
+    </section>
+  </main>
+  <div class="fake-call-popup" id="fakeCallPopup"><div><span>Incoming call</span><strong>Mom</strong></div><button id="endFakeCall">End</button></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../script.js"></script>
+  <script>
+    requireUser();
+    const sosMap = L.map("sosMap").setView([28.6139, 77.2090], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OpenStreetMap" }).addTo(sosMap);
+    async function showMyLocation() {
+      try {
+        const c = await getLocation();
+        sosMap.setView([c.latitude, c.longitude], 15);
+        L.marker([c.latitude, c.longitude]).addTo(sosMap).bindPopup("Your live location").openPopup();
+        L.circle([c.latitude, c.longitude], { radius: 1200, color: "blue" }).addTo(sosMap).bindPopup("Search area for nearby police stations and hospitals");
+      } catch (error) {
+        showMessage("sosMessage", error.message, "error");
+      }
+    }
+    async function loadSOSHistory() {
+      const alerts = await apiRequest("/api/sos/mine");
+      document.getElementById("sosList").innerHTML = alerts.map((a) => `<tr><td>${formatDate(a.timestamp)}</td><td>${a.latitude.toFixed(5)}, ${a.longitude.toFixed(5)}</td><td><span class="badge ${a.status}">${a.status}</span></td><td><a href="https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}" target="_blank">Open</a></td></tr>`).join("");
+    }
+    document.getElementById("sosNow").onclick = () => sendSOS();
+    document.getElementById("countdownBtn").onclick = () => startCountdown(5);
+    document.getElementById("voiceBtn").onclick = startVoiceSOS;
+    document.getElementById("fakeBtn").onclick = () => startFakeCall("sosMessage");
+    document.getElementById("walkBtn").onclick = () => { showMyLocation(); showMessage("sosMessage", "Walk With Me mode is active. Keep this page open.", "success"); };
+    document.getElementById("recordBtn").onclick = toggleRecording;
+    document.getElementById("endFakeCall").onclick = endFakeCall;
+    showMyLocation();
+    loadSOSHistory().catch((error) => showMessage("sosMessage", error.message, "error"));
+  </script>
+</body>
+</html>

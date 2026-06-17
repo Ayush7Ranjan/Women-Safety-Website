@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Suraksha</title>
+
+  <!-- FONT AWESOME -->
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <link rel="stylesheet" href="style.css">
+
+
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+
+<div class="navbar">
+
+  <!-- LOGO + NAME -->
+
+  <div class="logo">
+
+    <div class="logo-icon">
+      <i class="fa-solid fa-shield-heart"></i>
+    </div>
+
+    <h3>Suraksha</h3>
+
+  </div>
+
+  <button class="nav-bar" onclick="location.href='pages/signup.html'">
+    Get Started
+  </button>
+
+</div>
+
+  <!-- MENU -->
+
+  <div class="menu">
+    <a href="index.html">home</a>
+    <a href="pages/tips.html">Safety tips</a>
+    <a href="pages/dashboard.html">tools</a>
+    <a href="pages/login.html">Login</a>
+  </div>
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="left">
+
+      <h1>
+        Your safety <br>
+        is our priority
+      </h1>
+
+      <p>
+        Empowering women with safety tools,
+        emergency support, and real-time assistance
+      </p>
+
+      <button class="help" id="quickSosBtn">
+        GET HELP
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- FEATURES -->
+
+  <section class="feature-section">
+
+    <h2>Features</h2>
+
+    <p class="sub">
+      Features that save women's lives
+    </p>
+
+    <div class="cards">
+
+      <!-- SOS -->
+
+      <div class="card" onclick="location.href='pages/sos.html'">
+
+        <div class="top">
+
+          <div class="icon pink">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+
+          <div>
+            <div class="title">SOS Alert</div>
+            <div class="small">Emergency</div>
+          </div>
+
+        </div>
+
+        <p>
+          Send instant emergency alerts quickly.
+        </p>
+
+      </div>
+
+      <!-- LIVE LOCATION -->
+
+      <div class="card" onclick="location.href='pages/sos.html'">
+
+        <div class="top">
+
+          <div class="icon blue">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+
+          <div>
+            <div class="title">Live Location</div>
+            <div class="small">Tracking</div>
+          </div>
+
+        </div>
+
+        <p>
+          Share your real-time location instantly.
+        </p>
+
+      </div>
+
+      <!-- HELPLINE -->
+
+      <div class="card" onclick="location.href='tel:112'">
+
+        <div class="top">
+
+          <div class="icon purple">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+
+          <div>
+            <div class="title">Helpline</div>
+            <div class="small">Support</div>
+          </div>
+
+        </div>
+
+        <p>
+          Quick access to emergency helpline numbers.
+        </p>
+
+      </div>
+
+      <!-- SAFETY TIPS -->
+
+      <div class="card" onclick="location.href='pages/tips.html'">
+
+        <div class="top">
+
+          <div class="icon green">
+            <i class="fa-solid fa-shield-heart"></i>
+          </div>
+
+          <div>
+            <div class="title">Safety Tips</div>
+            <div class="small">Guide</div>
+          </div>
+
+        </div>
+
+        <p>
+          Learn safety awareness and self-protection tips.
+        </p>
+
+      </div>
+
+      <!-- FAKE CALL -->
+
+      <div class="card" id="homeFakeCall">
+
+        <div class="top">
+
+          <div class="icon orange">
+            <i class="fa-solid fa-phone-volume"></i>
+          </div>
+
+          <div>
+            <div class="title">Fake Calls</div>
+            <div class="small">Protection</div>
+          </div>
+
+        </div>
+
+        <p>
+          Receive automatic fake calls during danger.
+        </p>
+
+      </div>
+
+      <!-- VOICE ACTIVATION -->
+
+      <div class="card" id="homeVoiceSos">
+
+        <div class="top">
+
+          <div class="icon purple">
+            <i class="fa-solid fa-microphone"></i>
+          </div>
+
+          <div>
+            <div class="title">Voice Activation</div>
+            <div class="small">AI Feature</div>
+          </div>
+
+        </div>
+
+        <p>
+          Activate emergency mode using voice commands.
+        </p>
+
+      </div>
+
+      <!-- POLICE -->
+
+      <div class="card" onclick="location.href='pages/report.html'">
+
+        <div class="top">
+
+          <div class="icon blue">
+            <i class="fa-solid fa-building-shield"></i>
+          </div>
+
+          <div>
+            <div class="title">Nearby Police</div>
+            <div class="small">Map</div>
+          </div>
+
+        </div>
+
+        <p>
+          Find nearby police stations and hospitals.
+        </p>
+
+      </div>
+
+      <!-- NIGHT WALK -->
+
+      <div class="card" onclick="location.href='pages/sos.html#walk'">
+
+        <div class="top">
+
+          <div class="icon green">
+            <i class="fa-solid fa-person-walking"></i>
+          </div>
+
+          <div>
+            <div class="title">Walk With Me</div>
+            <div class="small">Night Safety</div>
+          </div>
+
+        </div>
+
+        <p>
+          Night monitoring mode for safe walking.
+        </p>
+
+      </div>
+
+      <!-- AUDIO VIDEO -->
+
+      <div class="card" onclick="location.href='pages/sos.html#record'">
+
+        <div class="top">
+
+          <div class="icon pink">
+            <i class="fa-solid fa-video"></i>
+          </div>
+
+          <div>
+            <div class="title">Auto Recording</div>
+            <div class="small">Security</div>
+          </div>
+
+        </div>
+
+        <p>
+          Automatically record audio and video evidence.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="home-actions">
+    <h2>Start using Suraksha</h2>
+    <p>Signup to save contacts, send SOS alerts, report unsafe places, and view your safety history.</p>
+    <div class="action-row">
+      <a href="pages/signup.html">Create Account</a>
+      <a href="pages/login.html">Login</a>
+      <a href="pages/admin-login.html">Admin Panel</a>
+    </div>
+    <div id="homeMessage" class="message-box"></div>
+  </section>
+
+  <div class="fake-call-popup" id="fakeCallPopup">
+    <div>
+      <span>Incoming call</span>
+      <strong>Mom</strong>
+    </div>
+    <button type="button" id="endFakeCall">End</button>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>

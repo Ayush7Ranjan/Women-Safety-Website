@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha</h3></div>
+    <div class="links"><a href="../index.html">Home</a><a href="signup.html">Signup</a><a href="admin-login.html">Admin</a></div>
+  </nav>
+  <main class="page">
+    <form class="form-card" id="loginForm">
+      <h1>User Login</h1>
+      <p class="muted">Login to access SOS, contacts, reports, and safety tools.</p>
+      <div id="authMessage" class="message-box"></div>
+      <div class="form-group"><label>Email</label><input name="email" type="email" required></div>
+      <div class="form-group"><label>Password</label><input name="password" type="password" required></div>
+      <div class="action-row"><button class="btn btn-red" type="submit">Login</button><a class="btn btn-light" href="signup.html">Create Account</a></div>
+    </form>
+  </main>
+  <script src="../script.js"></script>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      try {
+        const data = await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify(payload) });
+        localStorage.setItem("surakshaToken", data.token);
+        localStorage.setItem("surakshaUser", JSON.stringify(data.user));
+        showMessage("authMessage", data.message, "success");
+        setTimeout(() => location.href = "dashboard.html", 700);
+      } catch (error) {
+        showMessage("authMessage", error.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | Suraksha</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <nav class="page-nav">
+    <div class="logo"><div class="logo-icon"><i class="fa-solid fa-shield-heart"></i></div><h3>Suraksha Admin</h3></div>
+    <div class="links"><a href="../index.html">Home</a><a href="login.html">User Login</a></div>
+  </nav>
+  <main class="page">
+    <form class="form-card" id="adminLoginForm">
+      <h1>Admin Login</h1>
+      <p class="muted">Default credentials are in the README and .env file.</p>
+      <div id="adminMessage" class="message-box"></div>
+      <div class="form-group"><label>Email</label><input name="email" type="email" value="admin@suraksha.com" required></div>
+      <div class="form-group"><label>Password</label><input name="password" type="password" value="admin123" required></div>
+      <div class="action-row"><button class="btn btn-red" type="submit">Login</button></div>
+    </form>
+  </main>
+  <script src="../script.js"></script>
+  <script>
+    document.getElementById("adminLoginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const payload = Object.fromEntries(new FormData(event.target).entries());
+        const data = await apiRequest("/api/admin/login", { method: "POST", body: JSON.stringify(payload) }, true);
+        localStorage.setItem("surakshaAdminToken", data.token);
+        showMessage("adminMessage", data.message, "success");
+        setTimeout(() => location.href = "admin-dashboard.html", 700);
+      } catch (error) {
+        showMessage("adminMessage", error.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>
